@@ -1124,28 +1124,37 @@ function s9PricesForCustomer(rec, tenKH){
   const txt = src.map(r=>String(r.donGia||'').trim()).filter(Boolean).join('\n');
   return parseContractPrices(txt, src[0].dienTich, src[0].tienThueThang);
 }
+// Điền đơn giá còn trống cho 1 dòng Mục 3A (s9) từ Mục 1 (không ghi đè ô đã nhập)
+function fillS9RowFromS1(rec, row, trEl){
+  if(!rec || !row || !row.tenKH || !Array.isArray(rec.s1)) return false;
+  const p = s9PricesForCustomer(rec, row.tenKH);
+  if(!p) return false;
+  const isEmpty = (v)=>v===undefined || v===null || String(v).trim()==='';
+  let rowChanged = false;
+  const syncInput = (field, val)=>{
+    if(trEl){ const el = trEl.querySelector(`[data-field="${field}"]`); if(el) el.value = val; }
+  };
+  // Sửa lỗi cũ: trước đây đơn giá rác bị đưa nhầm vào "Phí khác" (vốn là tổng tiền)
+  if(isEmpty(row.racDonGia) && p.racDonGia!=='' && numVal(row.phiKhac)===p.racDonGia){
+    row.phiKhac = ''; syncInput('phiKhac', ''); rowChanged = true;
+  }
+  S9_FEE_SLOTS.forEach(s=>{
+    if(isEmpty(row[s.dg]) && p[s.dg]!=='' && p[s.dg]!==undefined){
+      row[s.dg] = p[s.dg]; syncInput(s.dg, p[s.dg]); rowChanged = true;
+    }
+    if(row[s.sl]===undefined){ row[s.sl] = ''; }
+  });
+  if(isEmpty(row.thang)){ row.thang = 'Tất cả các tháng'; syncInput('thang', row.thang); rowChanged = true; }
+  if(isEmpty(row.khoSL) && p.khoSL!=='' && p.khoSL!==undefined){ row.khoSL = p.khoSL; syncInput('khoSL', p.khoSL); rowChanged = true; }
+  if(isEmpty(row.dvKhac) && p.dvKhac){ row.dvKhac = p.dvKhac; syncInput('dvKhac', p.dvKhac); rowChanged = true; }
+  if(isEmpty(row.dvtGhiChu) && p.dvtGhiChu){ row.dvtGhiChu = p.dvtGhiChu; syncInput('dvtGhiChu', p.dvtGhiChu); rowChanged = true; }
+  return rowChanged;
+}
 // Bổ sung các ô đơn giá còn trống ở Mục 3A (s9) từ đơn giá hợp đồng Mục 1 (không ghi đè ô đã nhập)
 function fillS9PricesFromS1(rec){
   if(!rec || !Array.isArray(rec.s9) || !Array.isArray(rec.s1)) return 0;
-  const isEmpty = (v)=>v===undefined || v===null || String(v).trim()==='';
   let filled = 0;
-  rec.s9.forEach(row=>{
-    const p = s9PricesForCustomer(rec, row.tenKH);
-    if(!p) return;
-    let rowChanged = false;
-    // Sửa lỗi cũ: trước đây đơn giá rác bị đưa nhầm vào "Phí khác" (vốn là tổng tiền)
-    if(isEmpty(row.racDonGia) && p.racDonGia!=='' && numVal(row.phiKhac)===p.racDonGia){
-      row.phiKhac = ''; rowChanged = true;
-    }
-    S9_FEE_SLOTS.forEach(s=>{
-      if(isEmpty(row[s.dg]) && p[s.dg]!=='' && p[s.dg]!==undefined){ row[s.dg] = p[s.dg]; rowChanged = true; }
-      if(row[s.sl]===undefined){ row[s.sl] = ''; }
-    });
-    if(isEmpty(row.khoSL) && p.khoSL!=='' && p.khoSL!==undefined){ row.khoSL = p.khoSL; rowChanged = true; }
-    if(isEmpty(row.dvKhac) && p.dvKhac){ row.dvKhac = p.dvKhac; rowChanged = true; }
-    if(isEmpty(row.dvtGhiChu) && p.dvtGhiChu){ row.dvtGhiChu = p.dvtGhiChu; rowChanged = true; }
-    if(rowChanged) filled++;
-  });
+  rec.s9.forEach(row=>{ if(fillS9RowFromS1(rec, row, null)) filled++; });
   return filled;
 }
 
@@ -2267,12 +2276,12 @@ const TABLE_DEFS = {
   },
   s9:{
     title:'9 · Đối chiếu doanh thu &amp; dịch vụ theo Khách hàng',
-    hint:'Bấm "↻ Lấy KH &amp; đơn giá từ Mục 1" để tự tách TOÀN BỘ đơn giá hợp đồng vào từng cột (kho, văn phòng, bãi, bốc xếp nhập/xuất, nâng hạ, điện, nước, nước thải, rác, bảo vệ-vệ sinh, xe máy, ô tô, vận chuyển). Các phí còn lại nằm ở cột "Dịch vụ khác" dạng <i>Tên | ĐG | SL:</i> — chỉ cần gõ số lượng sau "SL:". Cột "ĐVT theo HĐ" ghi đơn vị tính của từng đơn giá. App tự cộng Tổng chuẩn để đối chiếu với Tổng kho tính.',
+    hint:'Bấm "↻ Lấy KH &amp; đơn giá từ Mục 1" để tự tách TOÀN BỘ đơn giá hợp đồng vào từng cột — mặc định áp dụng chung cho tất cả các tháng trong quý (3B Điện, 3C Nước, 3D Bốc xếp, 3E Giao hàng dù nhập tháng 10, 11 hay 12 đều tự lấy đơn giá từ đây). Chỉ khi tháng nào có điều chỉnh giá mới cần sửa hoặc thêm dòng riêng.',
     addLabel:'+ Thêm dòng KH',
-    emptyMsg:'Chưa có dữ liệu đối chiếu — bấm "↻ Lấy KH từ Mục 1" hoặc "+ Thêm dòng KH".',
+    emptyMsg:'Chưa có dữ liệu đối chiếu — bấm "↻ Lấy KH &amp; đơn giá từ Mục 1" hoặc "+ Thêm dòng KH".',
     cols:[
-      {key:'tenKH', label:'Khách hàng', type:'textarea', w:'auto'},
-      {key:'thang', label:'Tháng / Kỳ', type:'text', w:'auto', placeholder:'10/2026', mw:'90px'},
+      {key:'tenKH', label:'Khách hàng', type:'text', w:'auto', placeholder:'Chọn hoặc nhập KH'},
+      {key:'thang', label:'Tháng / Kỳ', type:'text', w:'auto', placeholder:'Tất cả các tháng', mw:'115px'},
       {key:'dvtGhiChu', label:'ĐVT theo HĐ', type:'textarea', w:'auto', mw:'200px'},
       {key:'khoSL', label:'Kho: SL', type:'number', w:'auto', mw:'80px'},
       {key:'khoDonGia', label:'Kho: ĐG', type:'number', w:'auto', mw:'95px'},
@@ -3385,6 +3394,9 @@ function bindPanelEvents(){
         if(((section==='s10d'||section==='s10n'||section==='s10bx') && field==='khachHang') || (section==='s8' && field==='tenKH')){
           autoFillPriceFor10(section, row, tr);
         }
+        if(section==='s9' && field==='tenKH'){
+          fillS9RowFromS1(state, row, tr);
+        }
         scheduleSave();
         if(field) softRefreshRow(section,row);
       }
@@ -3413,7 +3425,7 @@ function bindPanelEvents(){
       return;
     }
     const tr = e.target.closest('tr[data-section]');
-    if(tr && (e.target.type==='checkbox' || e.target.tagName==='SELECT' || e.target.type==='date' || e.target.dataset.field==='khachHang' || (tr.dataset.section==='s8' && e.target.dataset.field==='tenKH'))){
+    if(tr && (e.target.type==='checkbox' || e.target.tagName==='SELECT' || e.target.type==='date' || e.target.dataset.field==='khachHang' || ((tr.dataset.section==='s8'||tr.dataset.section==='s9') && e.target.dataset.field==='tenKH'))){
       const {section,id} = tr.dataset;
       const row = state[section].find(r=>r.id===id);
       if(row){
@@ -3421,6 +3433,9 @@ function bindPanelEvents(){
         row[field] = e.target.type==='checkbox' ? e.target.checked : e.target.value;
         if(((section==='s10d'||section==='s10n'||section==='s10bx') && field==='khachHang') || (section==='s8' && field==='tenKH')){
           autoFillPriceFor10(section, row, tr);
+        }
+        if(section==='s9' && field==='tenKH'){
+          fillS9RowFromS1(state, row, tr);
         }
         scheduleSave();
         renderPanel(sectionToTab(section));
@@ -3521,7 +3536,7 @@ function bindPanelEvents(){
         const k = normName(r.tenKH);
         if(existing.has(k)) return;
         const p = s9PricesForCustomer(state, r.tenKH);
-        state.s9.push(Object.assign({ id:'s9_'+r.id, tenKH:r.tenKH, thang:'', khoTinh: r.doanhThuKy ?? '' }, s9BlankSL(), p));
+        state.s9.push(Object.assign({ id:'s9_'+r.id, tenKH:r.tenKH, thang:'Tất cả các tháng', khoTinh: r.doanhThuKy ?? '' }, s9BlankSL(), p));
         existing.add(k);
         added++;
       });
