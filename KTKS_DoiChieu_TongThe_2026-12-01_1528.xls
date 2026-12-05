@@ -41,7 +41,7 @@
   </Style>
  </Styles>
  <Worksheet ss:Name="Khách hàng">
-  <Table ss:ExpandedColumnCount="10" ss:ExpandedRowCount="78" x:FullColumns="1"
+  <Table ss:ExpandedColumnCount="10" ss:ExpandedRowCount="79" x:FullColumns="1"
    x:FullRows="1" ss:DefaultRowHeight="15">
    <Row>
     <Cell ss:StyleID="s62"><Data ss:Type="String">Mã KH</Data></Cell>
@@ -255,6 +255,18 @@
     <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="String">Doanh nghiệp FDI</Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="Number">1</Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">KH079</Data></Cell>
+    <Cell><Data ss:Type="String">CỤC THUẾ THÀNH PHỐ HÀ NỘI (ĐỐNG ĐA)</Data></Cell>
+    <Cell><Data ss:Type="String">0100786940</Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="Number">1</Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
@@ -987,7 +999,7 @@
   </WorksheetOptions>
  </Worksheet>
  <Worksheet ss:Name="Hợp đồng">
-  <Table ss:ExpandedColumnCount="47" ss:ExpandedRowCount="84" x:FullColumns="1"
+  <Table ss:ExpandedColumnCount="47" ss:ExpandedRowCount="85" x:FullColumns="1"
    x:FullRows="1" ss:DefaultRowHeight="15">
    <Column ss:Index="13" ss:Width="48.75"/>
    <Column ss:Index="21" ss:Width="57.75"/>
@@ -2806,6 +2818,55 @@
     <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">31122024/HĐKT/HNT-THN-ĐĐ</Data></Cell>
+    <Cell><Data ss:Type="String">Cho thuê kho</Data></Cell>
+    <Cell><Data ss:Type="String">Thuê kho</Data></Cell>
+    <Cell><Data ss:Type="String">KH079 – CỤC THUẾ THÀNH PHỐ HÀ NỘI (ĐỐNG ĐA)</Data></Cell>
+    <Cell><Data ss:Type="String">Trung tâm logistic HNT Đông Anh</Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String">01/01/2025</Data></Cell>
+    <Cell><Data ss:Type="String">01/01/2025</Data></Cell>
+    <Cell><Data ss:Type="String">31/12/2027</Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String">Đang hiệu lực</Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="Number">64647000</Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String"></Data></Cell>
+    <Cell><Data ss:Type="String">Gộp vào kho chung</Data></Cell>
    </Row>
    <Row>
     <Cell><Data ss:Type="String">28102021/HĐTK/HNT-CL</Data></Cell>
