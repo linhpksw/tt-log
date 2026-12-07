@@ -194,10 +194,10 @@
   }
   td{ padding:5px 8px; border-bottom:1px solid var(--line-soft); vertical-align:middle; font-size:14px; }
   tbody tr:hover{ background:#FBFAF6; }
-  td input[type=text], td input[type=number], td input[type=date], td select, td textarea{
+  td input[type=text], td input[type=number], td input[type=date], td input[type=month], td select, td textarea{
     width:100%; border:1px solid transparent; background:transparent; border-radius:3px; padding:5px 6px;
   }
-  td input[type=text]:hover, td input[type=number]:hover, td input[type=date]:hover, td select:hover, td textarea:hover{
+  td input[type=text]:hover, td input[type=number]:hover, td input[type=date]:hover, td input[type=month]:hover, td select:hover, td textarea:hover{
     border-color:var(--line);
   }
   td input:focus, td select:focus, td textarea:focus{
@@ -1645,6 +1645,9 @@ function autoFillPriceFor10(section, row, trEl){
       const vtPrice = parseVnPrice(vtM[1]);
       if(vtPrice && !row.donGiaVuotTroi) row.donGiaVuotTroi = vtPrice;
     }
+    if(!row.chuKy && /\bfcc\b/i.test(khName)){
+      row.chuKy = '26 tháng trước → 25';
+    }
     if(!row.thang){
       const now = new Date();
       row.thang = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -1653,6 +1656,7 @@ function autoFillPriceFor10(section, row, trEl){
     if(trEl){
       const fDg = trEl.querySelector('[data-field="donGia"]'); if(fDg && row.donGia!==undefined) fDg.value = row.donGia;
       const fKg = trEl.querySelector('[data-field="kieuGia"]'); if(fKg) fKg.value = row.kieuGia;
+      const fCk = trEl.querySelector('[data-field="chuKy"]'); if(fCk && row.chuKy) fCk.value = row.chuKy;
       const fTh = trEl.querySelector('[data-field="thang"]'); if(fTh) fTh.value = row.thang;
       const fSt = trEl.querySelector('[data-field="sanThang"]'); if(fSt && row.sanThang) fSt.value = row.sanThang;
       const fVt = trEl.querySelector('[data-field="donGiaVuotTroi"]'); if(fVt && row.donGiaVuotTroi) fVt.value = row.donGiaVuotTroi;
@@ -2489,12 +2493,14 @@ const TABLE_DEFS = {
     addLabel:'+ Thêm KH Kho chung',
     emptyMsg:'Chưa có cấu hình KH Kho chung nào — bấm "+ Thêm KH Kho chung" hoặc "+ Lấy nhanh KH Kho chung".',
     cols:[
-      {key:'thang', label:'Tháng (YYYY-MM)', type:'month', w:'10%', mw:'135px'},
-      {key:'khachHang', label:'Khách hàng (Kho chung)', type:'text', w:'24%', placeholder:'Chọn KH kho chung...', listId:'khBxList'},
+      {key:'thang', label:'Tháng (YYYY-MM)', type:'month', w:'12%', mw:'175px'},
+      {key:'chuKy', label:'Chu kỳ tính phí', type:'select', options:['Đầu tháng → Cuối tháng','26 tháng trước → 25'], w:'11%', mw:'150px'},
+      {key:'khachHang', label:'Khách hàng (Kho chung)', type:'text', w:'22%', placeholder:'Chọn KH kho chung...', listId:'khBxList'},
       {key:'kieuGia', label:'Kiểu ĐG', type:'select', options:['Tháng','Ngày'], w:'8%', mw:'90px'},
       {key:'donGia', label:'ĐG lưu kho (đ)', type:'number', w:'11%'},
       {key:'tonDau', label:'Tồn đầu kỳ', type:'number', w:'8%'},
       {key:'sanNgay', label:'Sàn tối thiểu/ngày', type:'number', w:'8%'},
+      {key:'sanSLThang', label:'SL ĐK tối thiểu/tháng', type:'number', w:'9%'},
       {key:'sanThang', label:'Sàn tối thiểu/tháng (đ)', type:'number', w:'10%'},
       {key:'dinhMuc', label:'Định mức / Trần (SL)', type:'number', w:'9%'},
       {key:'donGiaVuotTroi', label:'ĐG vượt trội/ngày (đ)', type:'number', w:'9%'},
@@ -3486,26 +3492,42 @@ function computeStoragePrediction(cfg, txList){
   const year = ymM ? Number(ymM[1]) : now.getFullYear();
   const month = ymM ? Number(ymM[2]) : (now.getMonth()+1);
   const ymPrefix = `${year}-${String(month).padStart(2,'0')}`;
-  const daysInMonth = new Date(year, month, 0).getDate();
+  const isCycle26 = cfg.chuKy === '26 tháng trước → 25';
+
+  let startY = year, startM = month, startD = 1;
+  let endY = year, endM = month, endD = new Date(year, month, 0).getDate();
+  if(isCycle26){
+    startM = month - 1;
+    if(startM < 1){ startM = 12; startY = year - 1; }
+    startD = 26;
+    endD = 25;
+  }
+  const pad2 = n => String(n).padStart(2,'0');
+  const startIso = `${startY}-${pad2(startM)}-${pad2(startD)}`;
+  const endIso = `${endY}-${pad2(endM)}-${pad2(endD)}`;
+  const rangeLabel = `${pad2(startD)}/${pad2(startM)} → ${pad2(endD)}/${pad2(endM)}`;
+  const startUtc = Date.UTC(startY, startM - 1, startD);
+  const endUtc = Date.UTC(endY, endM - 1, endD);
+  const daysInMonth = Math.round((endUtc - startUtc) / 86400000) + 1;
 
   const kName = normName(cfg.khachHang);
-  const inByDay = {}, outByDay = {};
+  const inByDate = {}, outByDate = {};
   (txList||[]).forEach(tx=>{
     if(!tx || !tx.ngay || !tx.khachHang) return;
     const tk = normName(tx.khachHang);
     if(!tk || !kName || (tk!==kName && !tk.includes(kName) && !kName.includes(tk))) return;
-    if(!String(tx.ngay).startsWith(ymPrefix+'-')) return;
-    const d = Number(String(tx.ngay).slice(8,10));
-    if(d<1 || d>daysInMonth) return;
+    const dIso = String(tx.ngay).slice(0,10);
+    if(dIso < startIso || dIso > endIso) return;
     const qty = numVal(tx.soLuong) || 0;
-    if(tx.loai==='Xuất') outByDay[d] = (outByDay[d]||0) + qty;
-    else inByDay[d] = (inByDay[d]||0) + qty;
+    if(tx.loai==='Xuất') outByDate[dIso] = (outByDate[dIso]||0) + qty;
+    else inByDate[dIso] = (inByDate[dIso]||0) + qty;
   });
 
   const dg = numVal(cfg.donGia) || 0;
   const isDaily = cfg.kieuGia === 'Ngày';
   const ratePerDay = isDaily ? dg : (dg / daysInMonth);
   const sanNgay = numVal(cfg.sanNgay) || 0;
+  const sanSLThang = numVal(cfg.sanSLThang) || 0;
   const sanThang = numVal(cfg.sanThang) || 0;
   const dinhMuc = numVal(cfg.dinhMuc) || 0;
   const dgVuotTroi = numVal(cfg.donGiaVuotTroi) || 0;
@@ -3517,9 +3539,12 @@ function computeStoragePrediction(cfg, txList){
   let floorDays = 0, overDays = 0, negDays = 0;
   const days = [];
 
-  for(let d=1; d<=daysInMonth; d++){
-    const nhap = Math.round((inByDay[d]||0)*1000)/1000;
-    const xuat = Math.round((outByDay[d]||0)*1000)/1000;
+  for(let idx=0; idx<daysInMonth; idx++){
+    const dt = new Date(startUtc + idx * 86400000);
+    const y = dt.getUTCFullYear(), m = dt.getUTCMonth()+1, d = dt.getUTCDate();
+    const iso = `${y}-${pad2(m)}-${pad2(d)}`;
+    const nhap = Math.round((inByDate[iso]||0)*1000)/1000;
+    const xuat = Math.round((outByDate[iso]||0)*1000)/1000;
     const tonCuoi = Math.round((tonPrev + nhap - xuat)*1000)/1000;
     const slGoc = Math.round((tonCuoi + xuat)*1000)/1000;
     const hitFloor = sanNgay > 0 && slGoc < sanNgay;
@@ -3539,8 +3564,8 @@ function computeStoragePrediction(cfg, txList){
     tongTienSauSanNgay += tienTinhPhi;
     tongTienVuotTroi += tienVuotTroi;
     days.push({
-      day:d,
-      dateStr:`${String(d).padStart(2,'0')}/${String(month).padStart(2,'0')}/${year}`,
+      day: idx+1,
+      dateStr:`${pad2(d)}/${pad2(m)}/${y}`,
       nhap, xuat, tonCuoi, slGoc, slTinhPhi: slSauSan, slVuotTroi, hitFloor, isOver, tienGoc, tienVuotTroi, tienTinhPhi
     });
     tonPrev = tonCuoi;
@@ -3549,16 +3574,18 @@ function computeStoragePrediction(cfg, txList){
   const roundGoc = Math.round(tongTienGoc);
   const roundSauSanNgay = Math.round(tongTienSauSanNgay);
   const roundVuotTroi = Math.round(tongTienVuotTroi);
-  const hitMonthFloor = sanThang > 0 && roundSauSanNgay < sanThang;
-  const tienDuDoan = hitMonthFloor ? Math.round(sanThang) : roundSauSanNgay;
+  const floorFromQty = sanSLThang > 0 ? Math.round(sanSLThang * ratePerDay * daysInMonth) : 0;
+  const effectiveSanThang = Math.max(Math.round(sanThang), floorFromQty);
+  const hitMonthFloor = effectiveSanThang > 0 && roundSauSanNgay < effectiveSanThang;
+  const tienDuDoan = hitMonthFloor ? effectiveSanThang : roundSauSanNgay;
   const chenhLechSan = tienDuDoan - roundGoc;
 
   return {
-    ymPrefix, daysInMonth, tonDau,
+    ymPrefix, daysInMonth, rangeLabel, isCycle26, tonDau,
     tongNhap: Math.round(tongNhap*1000)/1000,
     tongXuat: Math.round(tongXuat*1000)/1000,
     tonCuoi: tonPrev,
-    floorDays, overDays, negDays, hitMonthFloor,
+    floorDays, overDays, negDays, hitMonthFloor, sanSLThang, effectiveSanThang,
     tienGoc: roundGoc,
     tienVuotTroi: roundVuotTroi,
     tienDuDoan,
@@ -3590,7 +3617,7 @@ function renderS10LkResultHtml(){
     const rowBg = (diffKho !== null && diffKho < 0) ? 'background:#fef2f2;' : (hasFloor ? 'background:#fffbeb;' : (hasOver ? 'background:#f5f3ff;' : ''));
     const floorBadge = res.floorDays>0
       ? `<span class="warn-item" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b">⚠ Áp sàn ${res.floorDays}/${res.daysInMonth} ngày</span>`
-      : (res.hitMonthFloor ? `<span class="warn-item" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b">⚠ Áp sàn tháng</span>` : `<span class="ok-item">Trên sàn</span>`);
+      : (res.hitMonthFloor ? `<span class="warn-item" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b">⚠ Áp sàn tháng${res.sanSLThang>0?' ('+fmtNum(res.sanSLThang)+'/tháng)':''}</span>` : `<span class="ok-item">Trên sàn</span>`);
     const overBadge = hasOver
       ? `<div style="margin-top:3px"><span class="warn-item" style="background:#ede9fe;color:#5b21b6;border:1px solid #8b5cf6">▲ Vượt trội ${res.overDays}/${res.daysInMonth} ngày</span></div>`
       : '';
@@ -3604,7 +3631,7 @@ function renderS10LkResultHtml(){
           : `<b style="color:#0369a1">+${fmtNum(diffKho)} đ</b>`));
     const isDetail = lkDetailId === cfg.id;
     return `<tr style="${rowBg}">
-      <td><b>${esc(res.ymPrefix)}</b><div style="font-size:11px;color:var(--ink-faint)">${res.daysInMonth} ngày</div></td>
+      <td><b>${esc(res.ymPrefix)}</b><div style="font-size:11px;color:var(--ink-faint)">${res.isCycle26?esc(res.rangeLabel)+' · ':''}${res.daysInMonth} ngày</div></td>
       <td><b>${esc(cfg.khachHang||'(Chưa chọn KH)')}</b><div style="font-size:11px;color:var(--ink-faint)">ĐG: ${fmtNum(numVal(cfg.donGia)||0)} đ/${cfg.kieuGia==='Ngày'?'ngày':'tháng'}${cfg.donGiaVuotTroi?' · VT: '+fmtNum(numVal(cfg.donGiaVuotTroi))+' đ/ngày':''}</div></td>
       <td style="text-align:right">${fmtNum(res.tonDau)}</td>
       <td style="text-align:right;color:var(--ok)">+${fmtNum(res.tongNhap)}</td>
@@ -3651,8 +3678,8 @@ function renderS10LkResultHtml(){
       detailHtml = `<div class="table-card" style="margin-top:12px;border:1.5px solid var(--accent)">
         <div class="table-head">
           <div>
-            <h3>Chi tiết từng ngày — ${esc(cfg.khachHang)} (${res.ymPrefix})</h3>
-            <div class="table-hint">SL gốc = Tồn cuối + Xuất · Sàn ngày = ${fmtNum(numVal(cfg.sanNgay)||0)} (vàng cam) · Định mức = ${fmtNum(numVal(cfg.dinhMuc)||0)} / ĐG vượt trội = ${fmtNum(numVal(cfg.donGiaVuotTroi)||0)} đ (tím nhạt).</div>
+            <h3>Chi tiết từng ngày — ${esc(cfg.khachHang)} (${res.ymPrefix} · ${esc(res.rangeLabel)})</h3>
+            <div class="table-hint">SL gốc = Tồn cuối + Xuất · Sàn ngày = ${fmtNum(numVal(cfg.sanNgay)||0)} (vàng cam) · SL ĐK tối thiểu/tháng = ${fmtNum(numVal(cfg.sanSLThang)||0)} (sàn tháng ${fmtNum(res.effectiveSanThang)} đ) · Định mức = ${fmtNum(numVal(cfg.dinhMuc)||0)} / ĐG vượt trội = ${fmtNum(numVal(cfg.donGiaVuotTroi)||0)} đ (tím nhạt).</div>
           </div>
           <button type="button" class="btn btn-sm btn-ghost" data-lk-detail="">Đóng</button>
         </div>
@@ -3805,7 +3832,7 @@ function quickPopulateLkKhoChung(){
     if(!r.tenKH || r.trangThaiKH==='Đã ngừng / Thanh lý' || !hasLoadingServiceS1Row(r)) return;
     const key = `${defMonth}|${normName(r.tenKH)}`;
     if(existing.has(key)) return;
-    const row = { id:'lk_'+uid(), thang:defMonth, khachHang:r.tenKH.trim(), kieuGia:'Tháng', donGia:'', tonDau:'', sanNgay:'', sanThang:'', dinhMuc:'', donGiaVuotTroi:'', ghiChu:'' };
+    const row = { id:'lk_'+uid(), thang:defMonth, chuKy:/\bfcc\b/i.test(r.tenKH)?'26 tháng trước → 25':'Đầu tháng → Cuối tháng', khachHang:r.tenKH.trim(), kieuGia:'Tháng', donGia:'', tonDau:'', sanNgay:'', sanSLThang:'', sanThang:'', dinhMuc:'', donGiaVuotTroi:'', ghiChu:'' };
     autoFillPriceFor10('s10lkCfg', row, null);
     state.s10lkCfg.push(row);
     existing.add(key);
@@ -3862,11 +3889,13 @@ function cloneLkNextMonth(cfgId){
   const nextRow = {
     id: 'lk_' + uid(),
     thang: nextYm,
+    chuKy: cfg.chuKy || 'Đầu tháng → Cuối tháng',
     khachHang: cfg.khachHang,
     kieuGia: cfg.kieuGia || 'Tháng',
     donGia: cfg.donGia ?? '',
     tonDau: res.tonCuoi,
     sanNgay: cfg.sanNgay ?? '',
+    sanSLThang: cfg.sanSLThang ?? '',
     sanThang: cfg.sanThang ?? '',
     dinhMuc: cfg.dinhMuc ?? '',
     donGiaVuotTroi: cfg.donGiaVuotTroi ?? '',
@@ -3982,9 +4011,13 @@ function bindPanelEvents(){
           fillS9RowFromS1(state, row, tr);
         }
         scheduleSave();
-        renderPanel(sectionToTab(section));
-        renderPanel('s6'); renderPanel('overview');
-        updateHeaderStats();
+        if(e.target.type==='date' || e.target.type==='month'){
+          softRefreshRow(section, row);
+        } else {
+          renderPanel(sectionToTab(section));
+          renderPanel('s6'); renderPanel('overview');
+          updateHeaderStats();
+        }
       }
     }
     if(e.target.dataset.s5v2 !== undefined && e.target.type==='date'){
@@ -4368,11 +4401,11 @@ function exportXlsx(){
   const bxRows = (state.s10bx||[]).map(r=>[r.ngay, r.khachHang, r.soPhieu, r.chieu||'', r.khungGio||'', r.dvt||'', r.slNhatKyCa??'', r.slPhieuKH??'', r.slTinhTien??'', r.donGiaBangGia??'', r.donGiaApDung??'', r.coChuKyKH?'Có':'Chưa', r.coThueNgoai?'Có':'Không', r.chiPhiThueNgoai??'', evaluate10BxRow(r).map(w=>w.msg).join('; ')]);
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([bxHeader, ...bxRows]), '10B.BocXep');
 
-  const lkHeader = ['Tháng','Khách hàng','Kiểu ĐG','ĐG lưu kho (đ)','Tồn đầu','Tổng Nhập','Tổng Xuất','Tồn cuối','Số ngày chạm sàn','Sàn tháng','Định mức','ĐG vượt trội/ngày (đ)','Số ngày vượt trội','Tiền vượt trội (đ)','Giá lưu kho dự đoán (đ)','Kho tính (đ)','Chênh lệch (Kho - Dự đoán)'];
+  const lkHeader = ['Tháng','Chu kỳ','Khách hàng','Kiểu ĐG','ĐG lưu kho (đ)','Tồn đầu','Tổng Nhập','Tổng Xuất','Tồn cuối','Số ngày chạm sàn','SL ĐK tối thiểu/tháng','Sàn tháng','Định mức','ĐG vượt trội/ngày (đ)','Số ngày vượt trội','Tiền vượt trội (đ)','Giá lưu kho dự đoán (đ)','Kho tính (đ)','Chênh lệch (Kho - Dự đoán)'];
   const lkRows = (state.s10lkCfg||[]).map(cfg=>{
     const res = computeStoragePrediction(cfg, state.s10lkTx||[]);
     const kt = numVal(cfg.khoTinh);
-    return [res.ymPrefix, cfg.khachHang, cfg.kieuGia, numVal(cfg.donGia)??'', res.tonDau, res.tongNhap, res.tongXuat, res.tonCuoi, `${res.floorDays}/${res.daysInMonth}`, res.hitMonthFloor?'Áp sàn tháng':'Không', numVal(cfg.dinhMuc)??'', numVal(cfg.donGiaVuotTroi)??'', `${res.overDays}/${res.daysInMonth}`, res.tienVuotTroi, res.tienDuDoan, kt??'', kt!==null?(kt-res.tienDuDoan):''];
+    return [res.ymPrefix, cfg.chuKy||'Đầu tháng → Cuối tháng', cfg.khachHang, cfg.kieuGia, numVal(cfg.donGia)??'', res.tonDau, res.tongNhap, res.tongXuat, res.tonCuoi, `${res.floorDays}/${res.daysInMonth}`, numVal(cfg.sanSLThang)??'', res.hitMonthFloor?'Áp sàn tháng':'Không', numVal(cfg.dinhMuc)??'', numVal(cfg.donGiaVuotTroi)??'', `${res.overDays}/${res.daysInMonth}`, res.tienVuotTroi, res.tienDuDoan, kt??'', kt!==null?(kt-res.tienDuDoan):''];
   });
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([lkHeader, ...lkRows]), '3F.LuuKho_KhoChung');
 
