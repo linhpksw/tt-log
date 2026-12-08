@@ -21,10 +21,10 @@
       "ngayBatDauDoanhThu": "",
       "daTinhDoanhThu": "",
       "doanhThuKy": "",
-      "donGia": "Thuê cố định: 170000000 đ/tháng\nThuê kho: 130.000 đ/m²/tháng\nThuê kho: 136.000 đ/m²/tháng\nBảo vệ, vệ sinh: 5000 đ/m2\nNước: 50000 đ/người\nRác: 220000 đ/m³\nĐiện: 3300 đ/kWh\nTrông xe máy: 60000 đ/xe\nTrông xe oto qua đêm: 500000 đ/xe",
+      "donGia": "Thuê cố định: 170000000 đ/tháng\nThuê kho: 130.000 đ/m²/tháng\nThuê kho: 136.000 đ/m²/tháng\nBảo vệ, vệ sinh: 5000 đ/m2\nNước: 50000 đ/người\nRác: 220000 đ/m³\nĐiện: 3300 đ/kWh\nTrông xe máy: 60000 đ/xe\nTrông xe oto qua đêm: 500000 đ/xe\nBốc xếp nhập: 45000 đ/m³ (vải, kiện 35k; NG 50k/40k; Lễ 80k/70k)\nBốc xếp xuất: 45000 đ/m³ (vải, kiện 35k; NG 50k/40k; Lễ 80k/70k)",
       "dienTich": "600",
       "thoiHan": "15/11/2028",
-      "ghiChu": "PLHĐ 03 (từ 01/01/2026) & PLHĐ 04 (05/06/2026 gia hạn & tăng giá)"
+      "ghiChu": "PLHĐ 03 (từ 01/01/2026) & PLHĐ 04 (05/06/2026 gia hạn & tăng giá) · HĐDV bốc xếp 0511/2023/HĐDV/HNT-GAIA (05/11/2023–31/10/2026)"
     },
     {
       "id": "hd_28042023HTKHNTBRISTAR",
@@ -39,10 +39,10 @@
       "ngayBatDauDoanhThu": "",
       "daTinhDoanhThu": "",
       "doanhThuKy": "",
-      "donGia": "Thuê cố định: 122400000 đ/tháng\nThuê kho: 126.000 đ/m²/tháng\nThuê kho: 136.000 đ/m²/tháng\nBảo vệ, vệ sinh: 5000 đ/m2\nNước: 50000 đ/người\nRác: 220000 đ/m³\nĐiện: 3300 đ/kWh\nTrông xe máy: 60000 đ/xe\nTrông xe oto qua đêm: 500000 đ/xe",
+      "donGia": "Thuê cố định: 122400000 đ/tháng\nThuê kho: 126.000 đ/m²/tháng\nThuê kho: 136.000 đ/m²/tháng\nBảo vệ, vệ sinh: 5000 đ/m2\nNước: 50000 đ/người\nRác: 220000 đ/m³\nĐiện: 3300 đ/kWh\nTrông xe máy: 60000 đ/xe\nTrông xe oto qua đêm: 500000 đ/xe\nBốc xếp nhập: 35000 đ/m³ (NG 40k; Lễ 70k)\nBốc xếp xuất: 35000 đ/m³ (NG 40k; Lễ 70k)",
       "dienTich": "900",
       "thoiHan": "15/11/2028",
-      "ghiChu": "PLHĐ 0506/2026/PLHĐTK/HNT-BRISTAR gia hạn & tăng giá"
+      "ghiChu": "PLHĐ 0506/2026/PLHĐTK/HNT-BRISTAR gia hạn & tăng giá · HĐDV bốc xếp 1507/2023/HĐDV/HNT-BRISTAR (15/07/2023–14/07/2026)"
     },
     {
       "id": "hd_20062023HTKHNTDAESANG",
@@ -93,10 +93,10 @@
       "ngayBatDauDoanhThu": "",
       "daTinhDoanhThu": "",
       "doanhThuKy": "",
-      "donGia": "Thuê cố định: 50400000 đ/tháng\nThuê kho: 126.000 đ/m²/tháng\nBảo vệ, vệ sinh: 5000 đ/m2\nNước: 50000 đ/người\nRác: 220000 đ/m³\nĐiện: 3300 đ/kwh\nTrông xe máy: 60000 đ/xe\nTrông xe oto qua đêm: 600000 đ/xe",
+      "donGia": "Thuê cố định: 50400000 đ/tháng\nThuê kho: 126.000 đ/m²/tháng\nBảo vệ, vệ sinh: 5000 đ/m2\nNước: 50000 đ/người\nRác: 220000 đ/m³\nĐiện: 3300 đ/kwh\nTrông xe máy: 60000 đ/xe\nTrông xe oto qua đêm: 600000 đ/xe\nBốc xếp nhập: 35000 đ/m³ (NG 40k; Lễ 70k)\nBốc xếp xuất: 35000 đ/m³ (NG 40k; Lễ 70k)",
       "dienTich": "400",
       "thoiHan": "15/08/2026",
-      "ghiChu": "PLHĐ 0506/2026/PLHĐTK/HNT-CNV gia hạn & tăng giá"
+      "ghiChu": "PLHĐ 0506/2026/PLHĐTK/HNT-CNV gia hạn & tăng giá · HĐDV bốc xếp 0105/2025/HĐDV/HNT-CNV (01/08/2025–31/10/2026)"
     },
     {
       "id": "hd_01042021HTKHNTDGW",
